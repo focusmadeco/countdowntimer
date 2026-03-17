@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>May 29 Countdown</title>
+  <link href="https://fonts.googleapis.com/css2?family=Funnel+Sans:wght@400;500;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #191919;
+      color: #f0f0f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .wrap {
+      padding: 2.5rem 1.5rem 2rem;
+      text-align: center;
+      max-width: 480px;
+      width: 100%;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.35);
+      margin-bottom: 1.5rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 1.5rem;
+    }
+
+    .unit {
+      background: #1e1e1e;
+      border: 0.5px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 1rem 0.5rem 0.75rem;
+    }
+
+    .num {
+      font-family: 'Funnel Sans', sans-serif;
+      font-weight: 700;
+      font-size: 2.8rem;
+      color: #f0f0f0;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .label {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+    }
+
+    .tagline {
+      font-size: 13px;
+      color: rgba(255,255,255,0.55);
+      line-height: 1.6;
+      margin-top: 0.25rem;
+    }
+
+    .tagline strong {
+      color: rgba(255,255,255,0.9);
+      font-weight: 500;
+    }
+
+    .workdays {
+      margin-top: 0.75rem;
+      font-size: 12px;
+      color: rgba(255,255,255,0.35);
+    }
+
+    .workdays strong {
+      color: rgba(255,255,255,0.6);
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <p class="eyebrow">Last day at work</p>
+    <div class="grid">
+      <div class="unit"><div class="num" id="d">--</div><div class="label">days</div></div>
+      <div class="unit"><div class="num" id="h">--</div><div class="label">hours</div></div>
+      <div class="unit"><div class="num" id="m">--</div><div class="label">mins</div></div>
+      <div class="unit"><div class="num" id="s">--</div><div class="label">secs</div></div>
+    </div>
+    <p class="tagline" id="msg"></p>
+    <p class="workdays" id="workdays"></p>
+  </div>
+
+  <script>
+    const target = new Date('2026-05-29T17:00:00');
+    const start  = new Date('2026-03-16T00:00:00');
+    const total  = target - start;
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function countWorkDays(from, to) {
+      let count = 0;
+      const cur = new Date(from);
+      cur.setHours(0, 0, 0, 0);
+      const end = new Date(to);
+      end.setHours(0, 0, 0, 0);
+      while (cur < end) {
+        const day = cur.getDay();
+        if (day !== 0 && day !== 6) count++;
+        cur.setDate(cur.getDate() + 1);
+      }
+      return count;
+    }
+
+    function tick() {
+      const now  = new Date();
+      const diff = target - now;
+
+      if (diff <= 0) {
+        document.getElementById('d').textContent = '0';
+        document.getElementById('h').textContent = '00';
+        document.getElementById('m').textContent = '00';
+        document.getElementById('s').textContent = '00';
+        document.getElementById('msg').innerHTML = '<strong>It\'s time!</strong> Enjoy every moment.';
+        document.getElementById('workdays').innerHTML = '<strong>0</strong> work days left';
+        return;
+      }
+
+      const days = Math.floor(diff / 86400000);
+      const hrs  = Math.floor((diff % 86400000) / 3600000);
+      const mins = Math.floor((diff % 3600000)  / 60000);
+      const secs = Math.floor((diff % 60000)    / 1000);
+
+      document.getElementById('d').textContent = days;
+      document.getElementById('h').textContent = pad(hrs);
+      document.getElementById('m').textContent = pad(mins);
+      document.getElementById('s').textContent = pad(secs);
+
+      const weeks = Math.floor(days / 7);
+      const workDaysLeft = countWorkDays(now, target);
+      if (days === 0) {
+        document.getElementById('msg').innerHTML = '<strong>Today is the day!</strong> Enjoy every moment.';
+      } else if (days === 1) {
+        document.getElementById('msg').innerHTML = 'Just <strong>1 day</strong> to go — <strong>' + workDaysLeft + '</strong> work days left.';
+      } else if (weeks >= 2) {
+        document.getElementById('msg').innerHTML = 'About <strong>' + weeks + ' weeks</strong> to go — <strong>' + workDaysLeft + '</strong> work days left.';
+      } else {
+        document.getElementById('msg').innerHTML = '<strong>' + days + ' days</strong> to go — <strong>' + workDaysLeft + '</strong> work days left.';
+      }
+      document.getElementById('workdays').innerHTML = '';
+    }
+
+    tick();
+    setInterval(tick, 1000);
+  </script>
+</body>
+</html>
